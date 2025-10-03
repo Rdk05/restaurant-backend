@@ -1,8 +1,9 @@
 import { Router } from "express";
-import tableDetails from "../../controllers/Restaurant/table.controller.js";
+import tableController from "../../controllers/Restaurant/table.controller.js";
 
 const router = Router();
 
-router.get("/details", tableDetails);
+router.get("/details", tableController.tableDetails);
+router.post("/create", tableController.createTable)
 
 export default router;
