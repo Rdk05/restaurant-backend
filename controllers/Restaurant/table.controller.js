@@ -16,21 +16,36 @@ const createTable = async (req,res) => {
     }
 }
 
-const tableDetails = async (req, res) => {
+const tableList = async (req, res) => {
   try {
-    const tabledetails = {
-      tableName: "abc",
-    };
-
-    return res.status(200).json(tabledetails);
+   const getData = await table.find();
+   return successResponse(res, "success", getData).select("-__v -updatedAt")
   } catch (error) {
-    console.error("Error in tableDetails:", error);
-    return res.status(500).json({ message: "Something went wrong", error });
+     return errorResponse(res, error.message, error);
   }
 };
 
+const tableDetails = async (req,res) => {
+  try {
+    const {id} = req.query;
+    const getSingleDetails = await table.findById(id).select("-__v")
+    return successResponse(res, "success", getSingleDetails)
+  } catch (error) {
+    return errorResponse(res, error.message, error);
+  }
+}
+
+
+// const editTable = async (req,res) => {
+//   try {
+//     const {}
+//   } catch (error) {
+    
+//   }
+// }
 
 
 
-export default {tableDetails, createTable};
+
+export default {tableList, createTable, tableDetails};
 
