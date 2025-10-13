@@ -18,8 +18,8 @@ const createTable = async (req,res) => {
 
 const tableList = async (req, res) => {
   try {
-   const getData = await table.find();
-   return successResponse(res, "success", getData).select("-__v -updatedAt")
+   const getData = await table.find().select("-__v -updatedAt");
+   return successResponse(res, "success", getData)
   } catch (error) {
      return errorResponse(res, error.message, error);
   }
@@ -36,16 +36,34 @@ const tableDetails = async (req,res) => {
 }
 
 
-// const editTable = async (req,res) => {
-//   try {
-//     const {}
-//   } catch (error) {
-    
-//   }
-// }
+const editTable = async (req,res) => {
+  try {
+    const {id, tableName,capacity,tableShape} = req.body;
+    const updatedData = {
+      tableName,
+      capacity,
+      tableShape
+    }
+
+    const updatedTable = await table.findByIdAndUpdate(id, {$set: updatedData}, {new: true}).select("-__v");
+    return successResponse(res, "Updated successfully", updatedTable);
+  } catch (error) {
+    return errorResponse(res, error.message, error);
+  }
+}
+
+const deleteTable = async (req,res) => {
+  try {
+    const {id} = req.query;
+    await table.findByIdAndDelete(id);
+    return successResponse(res, "Table deleted successfully")
+  } catch (error) {
+    return errorResponse(res, error.message, error);
+  }
+}
 
 
 
 
-export default {tableList, createTable, tableDetails};
+export default {tableList, createTable, tableDetails, editTable, deleteTable};
 
