@@ -17,6 +17,7 @@ export const errorResponse = (res, message, errors = null, statusCode = 400) => 
 };
 
 
+
 export const getUser = async (data = {}) => {
   const response = await user.findOne(data).select("-password -__v -isDelated")
   return response

@@ -33,6 +33,7 @@ app.use(
 app.use(express.static("public"));
 
 app.use(cookieParser());
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send("🚀 Server is running with full middleware setup!");
