@@ -73,6 +73,7 @@ const categoryEdit = async (req, res) => {
 const deleteCategory = async (req, res) => {
   try {
     const { id } = req.query;
+    // console.log(req.query.id)
     await category.findByIdAndDelete(id);
     return successResponse(res, "Category deleted successfully");
   } catch (error) {
