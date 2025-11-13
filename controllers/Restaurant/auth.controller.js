@@ -18,7 +18,7 @@ const RestaurantLogin = async (req, res) => {
     }
 
     const signData = {
-      _id: user._id,
+      _id: restaurantData._id,
     };
 
     const token = jwt.sign(signData, process.env.JWT_SECRET, {

@@ -4,7 +4,9 @@ import { errorResponse, successResponse } from "../../utils/commanFunction.js";
 const createTable = async (req,res) => {
     try {
         const {tableName, capacity, tableShape} = req.body;
+        const userID = req.user._id;
         const insertData = {
+          restaurantID: userID,
             tableName,
             capacity,
             tableShape
@@ -18,7 +20,8 @@ const createTable = async (req,res) => {
 
 const tableList = async (req, res) => {
   try {
-   const getData = await table.find().select("-__v -updatedAt");
+    const userId = req.user._id;
+   const getData = await table.find({restaurantID: userId}).select("-__v -updatedAt");
    return successResponse(res, "success", getData)
   } catch (error) {
      return errorResponse(res, error.message, error);

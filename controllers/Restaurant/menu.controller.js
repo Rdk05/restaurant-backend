@@ -1,14 +1,25 @@
-import menu from "../../models/menu.js";
+import mongoose from "mongoose";
 import { errorResponse, successResponse } from "../../utils/commanFunction.js";
+import menu from "../../models/menu.js";
+import Category from "../../models/category.js";
 
 const createMenu = async (req, res) => {
   try {
+    const { _id } = req.user
     const { menuName, category, price, description, imageUrl, status } =
       req.body;
     if (!menuName || !category || !price) {
       return errorResponse(res, "Menu name, category, and price are required");
     }
+     if (!mongoose.Types.ObjectId.isValid(category)) {
+      return errorResponse(res, "Invalid category ID format");
+    }
+    const categoryData = await Category.findById(category)
+     if (!categoryData) {
+      return errorResponse(res, "Category not found");
+    }
     const insertData = {
+      restaurantID : _id,
       menuName,
       category,
       price,
@@ -25,8 +36,16 @@ const createMenu = async (req, res) => {
 
 const listMenu = async (req, res) => {
   try {
+    const {_id} = req.user
+    const categoryId = req.query.category;
+    const findJson = {restaurantID: _id}
+    // console.log("findjson1", findJson)
+    if(categoryId){
+      findJson.category = categoryId;
+    }
+    // console.log("findjson2", findJson)
     const getMenu = await menu
-      .find()
+      .find(findJson).sort({createdAt : -1})
       .populate("category", "categoryName")
       .select("-__v");
     return successResponse(res, "success", getMenu);
@@ -40,8 +59,11 @@ const detailsMenu = async (req, res) => {
     const { id } = req.query;
     const getSingleMenu = await menu
       .findById(id)
-      .populate("category", "categoryName")
+      .populate("category", "categoryName description")
       .select("-__v");
+      if(!getSingleMenu){
+        return errorResponse(res, "Menu not found")
+      }
     return successResponse(res, "success", getSingleMenu);
   } catch (error) {
     return errorResponse(res, error.message, error);
@@ -72,7 +94,12 @@ const editMenu = async (req, res) => {
 const deleteMenu = async (req, res) => {
   try {
     const { id } = req.query;
+     if (!mongoose.Types.ObjectId.isValid(id)) {
+      return errorResponse(res, "Invalid ID format");
+    }
+
     await menu.findByIdAndDelete(id);
+    
     return successResponse(res, "menu item deleted successfully");
   } catch (error) {
     return errorResponse(res, error.message, error);

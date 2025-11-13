@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
 import indexRoute from "./routes.js";
+import uploadRoute from "./routes/uploadRoute.js";
 
 dotenv.config();
 connectDB();
@@ -34,6 +35,12 @@ app.use(express.static("public"));
 
 app.use(cookieParser());
 app.use(express.json());
+
+// Serve uploaded files statically
+app.use("/uploads", express.static("uploads"));
+
+// Routes
+app.use("/api/webservices/upload", uploadRoute);
 
 app.get("/", (req, res) => {
   res.send("🚀 Server is running with full middleware setup!");

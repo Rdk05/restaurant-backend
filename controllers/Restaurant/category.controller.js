@@ -3,6 +3,7 @@ import { errorResponse, successResponse } from "../../utils/commanFunction.js";
 
 const createCategory = async (req, res) => {
   try {
+    const restaurantID = req.user._id;
     const { categoryName, description } = req.body;
     if (!categoryName) {
       return errorResponse(res, "Category name is required");
@@ -17,6 +18,7 @@ const createCategory = async (req, res) => {
     }
 
     const insertData = {
+      restaurantID,
       categoryName,
       description,
     };
@@ -33,8 +35,9 @@ const createCategory = async (req, res) => {
 
 const categoryList = async (req, res) => {
   try {
+    const restaurantID = req.user._id;
     const getCategory = await category
-      .find()
+      .find({restaurantID})
       .select("-updatedAt -createdAt -__v");
     return successResponse(res, "success", getCategory);
   } catch (error) {
@@ -46,6 +49,9 @@ const categoryDetails = async (req, res) => {
   try {
     const { id } = req.query;
     const getSingleCategory = await category.findById(id).select("-__v");
+    if(!getSingleCategory){
+      return errorResponse(res, "Category not found")
+    }
     return successResponse(res, "success", getSingleCategory);
   } catch (error) {
     return errorResponse(res, error.message, error);
@@ -64,6 +70,9 @@ const categoryEdit = async (req, res) => {
       { $set: updatedData },
       { new: true }
     ).select("-__v");
+    if(!updatedCategory){
+      return errorResponse(res, "Category not found")
+    }
     return successResponse(res, "Updated successfully", updatedCategory);
   } catch (error) {
     return errorResponse(res, error.message, error);

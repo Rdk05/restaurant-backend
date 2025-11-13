@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const menuSchema = new mongoose.Schema(
   {
+    restaurantID: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     menuName: {
       type: String,
       required: true,

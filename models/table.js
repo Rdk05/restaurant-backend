@@ -11,9 +11,8 @@ const tableSchema = new mongoose.Schema(
       default: "Round",
     },
     status: {
-      type: String,
-      enum: ["Available", "Occupied", "Reserved"],
-      default: "Available",
+      type: Boolean,
+      default: true,
     },
   },
   {
